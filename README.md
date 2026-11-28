@@ -5,6 +5,8 @@
 **Основной удалённый репозиторий:** https://github.com/Lepridude/into_profession-4  
 **Платформа контроля версий:** GitHub
 
+**Приложение на Amvera:** https://into-profession-4-lepridude.mia0.amvera.tech/
+
 [![Python tests](https://github.com/Lepridude/into_profession-4/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Lepridude/into_profession-4/actions/workflows/tests.yml)
 
 ## Что делает приложение
@@ -117,8 +119,8 @@ GitHub — основной удалённый репозиторий этого
 - [x] Три требуемые функции бизнес-логики.
 - [x] Публичный `GetUserHistory` проверен; резервная проверка user_id реализована.
 - [x] SQL, инструкция Loginom, ноутбук, тесты и GitHub Actions подготовлены.
-- [ ] Опубликовать отдельный `CheckUserId` в Loginom и указать URL.
-- [ ] Проверить реальный вызов GigaChat с действующим `GIGA_KEY`.
-- [ ] Создать/проверить приложение в Amvera, привязать GitHub, добавить переменные, домен и выполнить облачный запуск.
+- [x] Публичный запуск Amvera и маршрут `/health` проверены.
+- [x] На Amvera проверены отказ для неизвестного ID, таблица покупок и ответ GigaChat для `user_id=1`.
+- [ ] Опубликовать личные `GetUserHistory` и `CheckUserId` в Loginom и указать их URL в Amvera.
 
 Деплой в Amvera описан в [AMVERA_DEPLOY.md](AMVERA_DEPLOY.md). Приложение должно быть доступно для проверки 17 декабря 2026 года; до этого его можно останавливать для экономии баланса.
