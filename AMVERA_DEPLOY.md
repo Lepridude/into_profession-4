@@ -15,11 +15,12 @@ meta:
     version: "3.11"
 
 run:
-  command: "gunicorn --bind 0.0.0.0:${PORT:-8000} app:app"
+  command: "gunicorn --bind 0.0.0.0:${PORT:-8000} --timeout 120 app:app"
   containerPort: 8000
 ```
 
 Команда запускает Flask через Gunicorn. Порт читается из `PORT`, а значение по умолчанию — 8000.
+Тайм-аут Gunicorn в 120 секунд даёт обработчику время на последовательные вызовы Loginom и GigaChat. Ожидание ответа Loginom по умолчанию ограничено 45 секундами.
 
 ## Подключение GitHub
 
