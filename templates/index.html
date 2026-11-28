@@ -20,7 +20,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091321;padding:16px;
 <body><main>
 <div class="tag">Instacart · аналитический MVP</div>
 <h1>Ваши покупки.<br>Персональные рекомендации.</h1>
+{% if local_demo %}
+<p class="lead">Демонстрация на базе SQLite. Совет составляется по самым частым покупкам.</p>
+{% else %}
 <p class="lead">История покупок из Loginom и краткая рекомендация от GigaChat.</p>
+{% endif %}
 {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
 {% if success %}<div class="alert success" role="status">{{ success }}</div>{% endif %}
 <section class="grid">
@@ -28,14 +32,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091321;padding:16px;
 <form method="post" action="{{ url_for('login') }}"><label for="user_id">Идентификатор пользователя Instacart</label>
 <input id="user_id" type="number" name="user_id" min="1" step="1" placeholder="Например, 1" value="{{ user_id or '' }}" required>
 <button type="submit">Проверить и войти</button></form>
-{% if user_id %}<div class="status">Клиент {{ user_id }} подтверждён через Loginom</div><form method="post" action="{{ url_for('logout') }}"><button type="submit">Сменить клиента</button></form>{% else %}<p class="muted">Сначала проверьте user_id.</p>{% endif %}
+{% if user_id %}<div class="status">Клиент {{ user_id }} найден в {{ 'SQLite' if local_demo else 'Loginom' }}</div><form method="post" action="{{ url_for('logout') }}"><button type="submit">Сменить клиента</button></form>{% else %}<p class="muted">Сначала проверьте user_id.</p>{% endif %}
 </div>
 <div class="card"><h2>02 / Анализ</h2><p class="muted">Получить до 10 часто покупаемых товаров и запросить персональную рекомендацию.</p>
 <form method="post" action="{{ url_for('history') }}"><button type="submit" {% if not user_id %}disabled{% endif %}>Запустить анализ</button></form></div>
 {% if products %}<div class="card wide"><h2>03 / Часто покупаемые товары</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Товар</th><th>Категория</th><th>Отдел</th><th>Покупок</th></tr></thead><tbody>
 {% for p in products %}<tr><td>{{ loop.index }}</td><td>{{ p.get('product_name','—') }}</td><td>{{ p.get('aisle','—') }}</td><td>{{ p.get('department_rus',p.get('department','—')) }}</td><td>{{ p.get('order_count','—') }}</td></tr>{% endfor %}
 </tbody></table></div></div>{% endif %}
-{% if recommendation %}<div class="card wide"><h2>04 / Рекомендация GigaChat</h2><pre>{{ recommendation }}</pre></div>{% endif %}
+{% if recommendation %}<div class="card wide"><h2>04 / {{ 'Совет по истории покупок' if local_demo else 'Рекомендация GigaChat' }}</h2><pre>{{ recommendation }}</pre></div>{% endif %}
 {% if prompt_text %}<div class="card wide"><h2>Контекст запроса</h2><pre>{{ prompt_text }}</pre></div>{% endif %}
-</section><p class="muted">Учебный проект · Flask + Loginom REST API + GigaChat</p>
+</section><p class="muted">Учебный проект · {{ 'Flask + SQLite' if local_demo else 'Flask + Loginom REST API + GigaChat' }}</p>
 </main></body></html>

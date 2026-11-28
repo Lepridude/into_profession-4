@@ -65,6 +65,12 @@ python -m pytest -q
 
 После запуска откройте http://127.0.0.1:5000.
 
+### Демонстрация с локальной базой Instacart
+
+Скачайте [учебную базу `instacart_db.sqlite`](https://cloud.mail.ru/public/CSk2/HHGMfHsyj) из материалов курса (2,2 ГБ). Укажите её полный путь в `.env`, например `INSTACART_DB_PATH=C:/webapp/instacart_db.sqlite`, и перезапустите Flask. Для проверки введите `user_id=1`.
+
+В этом режиме Flask читает SQLite и составляет совет по самым частым покупкам. Для демонстрации не требуется подключение к Loginom или GigaChat. В JSON поле `recommendation_source` имеет значение `local_rules`. Пустой `INSTACART_DB_PATH` включает обычную интеграцию. Для сдачи курса по-прежнему требуются опубликованные сервисы Loginom, GigaChat и публичный запуск на Amvera.
+
 ## Переменные окружения
 
 Заполните локальный `.env`:
