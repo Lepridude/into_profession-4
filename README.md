@@ -65,6 +65,8 @@ python -m pytest -q
 
 После запуска откройте http://127.0.0.1:5000.
 
+Для REST-ноутбука используйте то же окружение с зависимостями из `requirements-dev.txt`.
+
 ### Демонстрация с локальной базой Instacart
 
 Скачайте [учебную базу `instacart_db.sqlite`](https://cloud.mail.ru/public/CSk2/HHGMfHsyj) из материалов курса (2,2 ГБ). Укажите её полный путь в `.env`, например `INSTACART_DB_PATH=C:/webapp/instacart_db.sqlite`, и перезапустите Flask. Для проверки введите `user_id=1`.
