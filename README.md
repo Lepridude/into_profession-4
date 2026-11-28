@@ -30,20 +30,40 @@
 
 Нужен Python 3.11 или новее.
 
+**Windows.** Откройте PowerShell в папке проекта, например `C:\webapp`:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe app.py
+```
+
+Для тестов откройте второе окно PowerShell в папке проекта:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+**Linux и macOS.** Откройте терминал в папке проекта:
+
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # Windows: copy .env.example .env
+[ -e .env ] || cp .env.example .env
 python app.py
 ```
 
-Откройте http://127.0.0.1:5000. Для тестов:
+Для тестов в Linux и macOS:
 
 ```bash
 pip install -r requirements-dev.txt
-PYTHONPATH=. pytest -q
+python -m pytest -q
 ```
+
+После запуска откройте http://127.0.0.1:5000.
 
 ## Переменные окружения
 
