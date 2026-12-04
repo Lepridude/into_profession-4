@@ -21,7 +21,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091321;padding:16px;
 <div class="tag">Instacart · аналитический MVP</div>
 <h1>Ваши покупки.<br>Персональные рекомендации.</h1>
 {% if local_demo %}
-<p class="lead">Демонстрация на базе SQLite. Совет составляется по самым частым покупкам.</p>
+<p class="lead">История покупок из SQLite и рекомендация по самым частым покупкам.</p>
 {% else %}
 <p class="lead">История покупок из Loginom и краткая рекомендация от GigaChat.</p>
 {% endif %}
@@ -39,7 +39,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091321;padding:16px;
 {% if products %}<div class="card wide"><h2>03 / Часто покупаемые товары</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Товар</th><th>Категория</th><th>Отдел</th><th>Покупок</th></tr></thead><tbody>
 {% for p in products %}<tr><td>{{ loop.index }}</td><td>{{ p.get('product_name','—') }}</td><td>{{ p.get('aisle','—') }}</td><td>{{ p.get('department_rus',p.get('department','—')) }}</td><td>{{ p.get('order_count','—') }}</td></tr>{% endfor %}
 </tbody></table></div></div>{% endif %}
-{% if recommendation %}<div class="card wide"><h2>04 / {{ 'Совет по истории покупок' if local_demo else 'Рекомендация GigaChat' }}</h2><pre>{{ recommendation }}</pre></div>{% endif %}
+{% if recommendation %}<div class="card wide"><h2>04 / {{ 'Совет по истории покупок' if recommendation_source == 'local_rules' else 'Рекомендация GigaChat' }}</h2><pre>{{ recommendation }}</pre></div>{% endif %}
 {% if prompt_text %}<div class="card wide"><h2>Контекст запроса</h2><pre>{{ prompt_text }}</pre></div>{% endif %}
 </section><p class="muted">Учебный проект · {{ 'Flask + SQLite' if local_demo else 'Flask + Loginom REST API + GigaChat' }}</p>
 </main></body></html>

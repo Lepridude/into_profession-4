@@ -69,11 +69,13 @@ python -m pytest -q
 
 Для REST-ноутбука используйте то же окружение с зависимостями из `requirements-dev.txt`.
 
-### Демонстрация с локальной базой Instacart
+### Запуск без Loginom через SQLite
 
 Скачайте [учебную базу `instacart_db.sqlite`](https://cloud.mail.ru/public/CSk2/HHGMfHsyj) из материалов курса (2,2 ГБ). Укажите её полный путь в `.env`, например `INSTACART_DB_PATH=C:/webapp/instacart_db.sqlite`, и перезапустите Flask. Для проверки введите `user_id=1`.
 
-В этом режиме Flask читает SQLite и составляет совет по самым частым покупкам. Для демонстрации не требуется подключение к Loginom или GigaChat. В JSON поле `recommendation_source` имеет значение `local_rules`. Пустой `INSTACART_DB_PATH` включает обычную интеграцию. Для сдачи курса по-прежнему требуются опубликованные сервисы Loginom, GigaChat и публичный запуск на Amvera.
+Flask проверяет клиента и получает историю напрямую из SQLite. При заданном `GIGA_KEY` совет генерирует GigaChat. Если ключа нет или сервис недоступен, приложение составляет совет по самым частым покупкам и помечает его как «Совет по истории покупок». Поле `recommendation_source` в JSON содержит `gigachat` или `local_rules`. Пустой `INSTACART_DB_PATH` включает интеграцию с Loginom.
+
+Публичная демонстрация на Amvera использует учебный REST API. Для выполнения требования о двух опубликованных методах нужен отдельный пакет Loginom с `GetUserHistory` и `CheckUserId`.
 
 ## Переменные окружения
 
@@ -92,13 +94,29 @@ FLASK_DEBUG=0
 
 Файл `.env` исключён через `.gitignore`. Не добавляйте в GitHub ключи GigaChat, пароли, токены или реальные секреты.
 
-## Loginom: подтверждённый контракт и ограничение
+## Публичный API
 
 Публичный учебный метод `GetUserHistory` использует URL:
 
 `https://edu.loginom.dev/lgi/rest/instacart_ws_teacher/GetUserHistory`
 
-Он принимает POST с JSON `{"Variables":{"user_id":1}}` и возвращает строки в `DataSet.Rows`. Проверка для существующего ID возвращала товары, для несуществующего — пустой список.
+Он принимает POST с JSON `{"Variables":{"user_id":1}}` и возвращает строки в `DataSet.Rows`. Проверка для существующего ID возвращала товары, для несуществующего — пустой список. Пример прямого вызова:
+
+```bash
+curl -sS 'https://edu.loginom.dev/lgi/rest/instacart_ws_teacher/GetUserHistory' \
+  -H 'Content-Type: application/json' \
+  --data '{"Variables":{"user_id":1}}'
+```
+
+JSON-ответ Flask с историей и советом доступен по `POST /api/history`. Сначала передайте учебный `user_id` в `POST /login`, затем используйте cookie сессии:
+
+```bash
+base='https://into-profession-4-lepridude.mia0.amvera.tech'
+curl -fsS -c cookies.txt --data 'user_id=1' "$base/login" -o /dev/null
+curl -fsS -b cookies.txt -X POST "$base/api/history"
+```
+
+## Проверка пользователя в Loginom
 
 В публичном учебном пакете отдельный метод `CheckUserId` не опубликован. Поэтому приложение и ноутбук поддерживают два режима:
 

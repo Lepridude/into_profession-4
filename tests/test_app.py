@@ -1,5 +1,7 @@
 import sqlite3
 
+import pytest
+
 import app
 
 class FakeRules:
@@ -60,7 +62,8 @@ def test_login_rejects_nonexistent_user(monkeypatch):
 def test_login_rejects_non_integer_user_id(monkeypatch):
     assert client(monkeypatch).post("/login", data={"user_id":"abc"}).status_code == 400
 
-def test_local_demo_uses_sqlite_and_labels_its_recommendation(monkeypatch, tmp_path):
+@pytest.mark.parametrize("gigachat", ["disabled", "available", "unavailable"])
+def test_local_demo_uses_sqlite_and_labels_its_recommendation(monkeypatch, tmp_path, gigachat):
     database = tmp_path / "instacart.sqlite"
     with sqlite3.connect(database) as connection:
         connection.executescript("""
@@ -72,12 +75,21 @@ def test_local_demo_uses_sqlite_and_labels_its_recommendation(monkeypatch, tmp_p
             INSERT INTO products VALUES (1, 'Bananas', 'Фрукты', 'Fresh fruit');
         """)
 
-    def external_rules_unavailable():
-        raise AssertionError("The local demo must run without loading the integrations")
+    def fail_external_history(user_id):
+        raise AssertionError("SQLite mode must not request purchase history through Loginom")
+
+    def fail_recommendation(user_id, products_text):
+        raise RuntimeError("GigaChat is unavailable")
 
     c = client(monkeypatch)
     monkeypatch.setattr(app, "INSTACART_DB_PATH", str(database))
-    monkeypatch.setattr(app, "load_business_rules", external_rules_unavailable)
+    monkeypatch.setattr(FakeRules, "get_user_history", staticmethod(fail_external_history))
+    if gigachat == "disabled":
+        monkeypatch.delenv("GIGA_KEY", raising=False)
+    else:
+        monkeypatch.setenv("GIGA_KEY", "test-key")
+    if gigachat == "unavailable":
+        monkeypatch.setattr(FakeRules, "ask_gigachat", staticmethod(fail_recommendation))
 
     assert c.post("/login", data={"user_id": "99"}).status_code == 404
     assert c.post("/login", data={"user_id": "12"}).status_code == 200
@@ -86,9 +98,16 @@ def test_local_demo_uses_sqlite_and_labels_its_recommendation(monkeypatch, tmp_p
 
     history = c.post("/history")
     assert history.status_code == 200
-    assert "Совет по истории покупок" in history.get_data(as_text=True)
+    html = history.get_data(as_text=True)
     payload = c.post("/api/history").json
-    assert payload["recommendation_source"] == "local_rules"
-    assert payload["prompt_text"] is None
     assert payload["products"][0]["order_count"] == 2
-    assert "Bananas" in payload["recommendation"]
+    if gigachat == "available":
+        assert "Рекомендация GigaChat" in html
+        assert payload["recommendation_source"] == "gigachat"
+        assert payload["prompt_text"] == "Prompt"
+        assert payload["recommendation"] == "Рекомендация"
+    else:
+        assert "Совет по истории покупок" in html
+        assert payload["recommendation_source"] == "local_rules"
+        assert payload["prompt_text"] is None
+        assert "Bananas" in payload["recommendation"]

@@ -34,6 +34,17 @@ def local_recommendation(rows):
     frequent_products = ", ".join(row["product_name"] for row in rows[:3])
     return f"Чаще всего вы покупали следующие товары: {frequent_products}. Проверьте, какие из них заканчиваются, и добавьте нужное в список покупок."
 
+def sqlite_recommendation(user_id, rows):
+    if os.getenv("GIGA_KEY", "").strip():
+        try:
+            rules = load_business_rules()
+            prompt_text, recommendation = rules.ask_gigachat(user_id, rules.build_products_text(rows))
+            if recommendation:
+                return prompt_text, recommendation, "gigachat"
+        except Exception:
+            app.logger.exception("GigaChat recommendation failed for SQLite user_id=%s", user_id)
+    return None, local_recommendation(rows), "local_rules"
+
 def load_business_rules():
     path = BASE_DIR / "business-rules.py"
     if not path.exists():
@@ -72,9 +83,11 @@ def check_user_exists(user_id: int) -> bool:
     rules = load_business_rules()
     return bool(rules.get_user_history(user_id))
 
-def page(*, user_id=None, products=None, prompt_text=None, recommendation=None, error=None, success=None):
+def page(*, user_id=None, products=None, prompt_text=None, recommendation=None,
+         recommendation_source="gigachat", error=None, success=None):
     return render_template("index.html", user_id=user_id, products=products, prompt_text=prompt_text,
-                           recommendation=recommendation, error=error, success=success,
+                           recommendation=recommendation, recommendation_source=recommendation_source,
+                           error=error, success=success,
                            local_demo=bool(INSTACART_DB_PATH))
 
 @app.get("/")
@@ -121,7 +134,9 @@ def history():
             rows = local_instacart_rows(user_id, history=True)
             if not rows:
                 return page(user_id=user_id, error="История покупок не найдена."), 404
-            return page(user_id=user_id, products=rows, recommendation=local_recommendation(rows))
+            prompt_text, recommendation, source = sqlite_recommendation(user_id, rows)
+            return page(user_id=user_id, products=rows, prompt_text=prompt_text,
+                        recommendation=recommendation, recommendation_source=source)
 
         rules = load_business_rules()
         rows = rules.get_user_history(user_id)
@@ -152,8 +167,9 @@ def api_history():
             rows = local_instacart_rows(user_id, history=True)
             if not rows:
                 return jsonify({"error": "История покупок не найдена.", "user_id": user_id}), 404
-            return jsonify({"user_id": user_id, "products": rows, "prompt_text": None,
-                            "recommendation": local_recommendation(rows), "recommendation_source": "local_rules"})
+            prompt_text, recommendation, source = sqlite_recommendation(user_id, rows)
+            return jsonify({"user_id": user_id, "products": rows, "prompt_text": prompt_text,
+                            "recommendation": recommendation, "recommendation_source": source})
 
         rules = load_business_rules()
         rows = rules.get_user_history(user_id)
