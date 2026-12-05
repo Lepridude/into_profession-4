@@ -71,7 +71,16 @@ python -m pytest -q
 
 ### Запуск без Loginom через SQLite
 
-Скачайте [учебную базу `instacart_db.sqlite`](https://cloud.mail.ru/public/CSk2/HHGMfHsyj) из материалов курса (2,2 ГБ). Укажите её полный путь в `.env`, например `INSTACART_DB_PATH=C:/webapp/instacart_db.sqlite`, и перезапустите Flask. Для проверки введите `user_id=1`.
+Для быстрой демонстрации из корня проекта укажите в `.env` путь к тестовой базе из репозитория и оставьте ключ пустым:
+
+```dotenv
+INSTACART_DB_PATH=loginom/native-demo/data/instacart_db1.sqlite
+GIGA_KEY=
+```
+
+Запустите `python app.py`. Для `user_id=1` приложение покажет Demo Apple и Demo Bread и сформирует совет по истории покупок. Для `user_id=999999999` приложение сообщит, что клиент не найден.
+
+Для работы с полным набором данных скачайте [учебную базу `instacart_db.sqlite`](https://cloud.mail.ru/public/CSk2/HHGMfHsyj) (2,2 ГБ) и укажите её полный путь в `INSTACART_DB_PATH`.
 
 Flask проверяет клиента и получает историю напрямую из SQLite. При заданном `GIGA_KEY` совет генерирует GigaChat. Если ключа нет или сервис недоступен, приложение составляет совет по самым частым покупкам и помечает его как «Совет по истории покупок». Поле `recommendation_source` в JSON содержит `gigachat` или `local_rules`. Пустой `INSTACART_DB_PATH` включает интеграцию с Loginom.
 
